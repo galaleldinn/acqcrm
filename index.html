@@ -2534,18 +2534,20 @@
       return syncPayloadToCloud({ recordType: "CAMPAIGNS_SYNC", assignments: state.campaignAssignments });
     }
 
-    async function pullFromGoogleSheet(force = false) {
-      if (state.isFetching || pendingWritesCount > 0) return;
-      if (!force && (Date.now() - state.lastWriteTs < 6500)) return;
+   async function pullFromGoogleSheet(force = false) {
+   if (state.isFetching || pendingWritesCount > 0) return;
+   const isAdminTabOpen = !document.getElementById("view-admin").classList.contains("hidden");
+   if (!force && (isAdminTabOpen || Date.now() - state.lastWriteTs < 15000)) return;
 
-      const fetchEpoch = state.syncEpoch || 0;
-      const fetchStartTs = Date.now();
-      state.isFetching = true;
-      document.getElementById("sync-text").textContent = "Egypt Time • Syncing...";
-      try {
-        const res = await fetch(SHEET_WEBAPP_URL + "?t=" + Date.now());
-        const data = await res.json();
-        if (pendingWritesCount > 0 || fetchEpoch !== (state.syncEpoch || 0) || state.lastWriteTs > fetchStartTs) return;
+   const fetchEpoch = state.syncEpoch || 0;
+   const fetchStartTs = Date.now();
+   state.isFetching = true;
+   document.getElementById("sync-text").textContent = "Egypt Time • Syncing...";
+   try {
+     const res = await fetch(SHEET_WEBAPP_URL + "?t=" + Date.now());
+     const data = await res.json();
+     if (pendingWritesCount > 0 || fetchEpoch !== (state.syncEpoch || 0) || state.lastWriteTs > fetchStartTs) return;
+     if (!force && !document.getElementById("view-admin").classList.contains("hidden")) return;
 
         if (data.ok) {
           if (Array.isArray(data.config) && data.config.length > 0) {
